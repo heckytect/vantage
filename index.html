@@ -89,6 +89,24 @@ article { max-width: 760px; margin: 32px auto; }
 article h1 { font-size: 38px; margin: 8px 0; }
 article .body p { font-size: 18px; }
 .back { font-size: 14px; color: var(--ink-2); text-decoration: none; }
+/* live tally */
+.status { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; }
+.status .live { width: 10px; height: 10px; border-radius: 50%; background: var(--down); animation: pulse 1.6s infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0; }
+.tile { font-size: 12px; color: var(--ink-2); }
+.tile b { display: block; font-size: 30px; color: var(--ink); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile .dot { margin-right: 4px; }
+.seats text { font-size: 11px; }
+.roll { list-style: none; padding: 0; margin: 0; }
+.roll li { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--grid); align-items: baseline; }
+.roll time { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.roll small, .chips small { color: var(--ink-2); }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+.tally h3 { font-size: 15px; margin: 22px 0 8px; }
+.sources { font-size: 14px; color: var(--ink-2); padding-left: 18px; }
+@media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
 footer { border-top: 1px solid var(--ring); padding: 24px 0 40px; margin-top: 40px; }
 @media (max-width: 760px) { .lead { grid-template-columns: 1fr; } .lead h2 { font-size: 26px; } article h1 { font-size: 28px; } }
 </style>
@@ -96,13 +114,14 @@ footer { border-top: 1px solid var(--ring); padding: 24px 0 40px; margin-top: 40
 <body>
 <header class="mast"><div class="wrap">
   <a class="logo" href="#/">Vantage</a>
-  <span class="note">See the whole story · Sample data</span>
+  <span class="note">See the whole story</span>
   <nav><a href="#/">Front page</a><a href="#/timeline">Timeline</a></nav>
 </div></header>
 <main class="wrap" id="app"></main>
-<footer><div class="wrap note">All figures and events on this page are sample data for a fictional city.</div></footer>
+<footer><div class="wrap note">Vantage · Live tallies are updated by hand as votes are cast. Sources are listed under each story.</div></footer>
 
 <script src="stories.js"></script>
+<script src="tally.js"></script>
 <script>
 // ---- tiny helpers ----
 const $ = (s, el = document) => el.querySelector(s);
@@ -124,7 +143,7 @@ function tableView(head, rows) {
 // Line chart: one shared y-axis, crosshair + tooltip on hover.
 function lineChart(c, h = 220) {
   const W = 600, H = h, L = 36, R = 70, T = 10, B = 24;
-  const all = c.series.flatMap(s => s.values);
+  const all = c.series.flatMap(s => s.values).concat(c.rule ? [c.rule.value] : []);
   const lo = Math.min(0, ...all), max = Math.max(...all);
   const st = [1, 2, 2.5, 5, 10].map(m => m * 10 ** Math.floor(Math.log10((max - lo) / 4))).find(m => m * 4 >= max - lo);
   const hi = lo + st * 4;
@@ -141,6 +160,7 @@ function lineChart(c, h = 220) {
     s += `<circle cx="${x(last)}" cy="${y(se.values[last])}" r="4" fill="${series(k)}" stroke="var(--surface)" stroke-width="2"/>`;
     s += `<text class="label" x="${x(last) + 8}" y="${y(se.values[last]) + 4}">${esc(fmt(se.values[last], c.unit))}</text>`;
   });
+  if (c.rule) s += `<line x1="${L}" x2="${W - R}" y1="${y(c.rule.value)}" y2="${y(c.rule.value)}" stroke="var(--ink-2)"/><text x="${W - R + 8}" y="${y(c.rule.value) + 4}">${esc(c.rule.label)}</text>`;
   s += `<line class="cross" y1="${T}" y2="${H - B}" stroke="var(--axis)" visibility="hidden"/><g class="hov"></g>`;
   s += `<rect class="hit" x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent"/></svg>`;
   const legend = c.series.length > 1 ? `<div class="legend">${c.series.map((se, k) => `<span><i style="background:${series(k)}"></i>${esc(se.name)}</span>`).join("")}</div>` : "";
@@ -193,7 +213,60 @@ function barChart(c) {
   return { html, wire };
 }
 
-const chartFor = (c, h) => c.type === "bar" ? barChart(c) : lineChart(c, h);
+// Live vote tally (data in tally.js). Compact on the front page, full on the story page.
+const VOTES = { guilty: ["Guilty", "var(--s1)"], "not guilty": ["Not guilty", "var(--s2)"], abstain: ["Abstain", "var(--ink-2)"] };
+const badge = v => `<span class="badge"><span class="dot" style="background:${VOTES[v][1]}"></span>${VOTES[v][0]}</span>`;
+
+function tallyChart(full) {
+  const T = window.TALLY, J = T.judges, n = J.length, need = T.needed;
+  const cast = J.filter(j => VOTES[j.vote]).sort((a, b) => a.time.localeCompare(b.time));
+  const count = v => J.filter(j => j.vote === v).length;
+  const g = count("guilty"), ng = count("not guilty"), ab = count("abstain"), pend = n - cast.length;
+  const [state, why] = g >= need ? ["Convicted", `${g} guilty votes, ${need} were needed.`]
+    : g + pend < need ? ["Acquitted", `Guilty votes can no longer reach ${need}.`]
+    : !cast.length ? ["Voting has not started", `${need} of ${n} guilty votes needed to convict.`]
+    : [`Voting under way`, `${need - g} more guilty votes needed to convict · ${pend} yet to vote.`];
+  const live = pend && g < need && g + pend >= need;
+
+  // One cell per senator-judge: guilty fills from the left, not guilty from the right.
+  const order = [...cast.filter(j => j.vote === "guilty"), ...J.filter(j => !VOTES[j.vote]),
+                 ...cast.filter(j => j.vote === "abstain"), ...cast.filter(j => j.vote === "not guilty")];
+  const W = 600, gap = 2, cw = (W - gap * (n - 1)) / n, top = 20, ch = full ? 36 : 28;
+  let s = `<svg class="seats" viewBox="0 0 ${W} ${top + ch + 4}" role="img" aria-label="${g} guilty, ${ng} not guilty, ${ab} abstain, ${pend} yet to vote; ${need} needed to convict">`;
+  order.forEach((j, i) => {
+    const v = VOTES[j.vote], x = i * (cw + gap);
+    s += `<rect x="${x}" y="${top}" width="${cw}" height="${ch}" rx="4" ${v ? `fill="${v[1]}"` : `fill="none" stroke="var(--axis)"`}><title>${esc(j.name + " — " + (v ? v[0] : "yet to vote"))}</title></rect>`;
+  });
+  const tx = need * (cw + gap) - gap / 2;
+  s += `<line x1="${tx}" x2="${tx}" y1="4" y2="${top + ch + 4}" stroke="var(--ink)" stroke-width="2"/><text class="label" x="${tx - 6}" y="12" text-anchor="end">${need} to convict</text></svg>`;
+
+  const tiles = [["guilty", g], ["not guilty", ng], ["abstain", ab]].map(([v, k]) =>
+    `<div class="tile"><b>${k}</b><span class="dot" style="background:${VOTES[v][1]}"></span>${VOTES[v][0]}</div>`).join("") +
+    `<div class="tile"><b>${pend}</b>Yet to vote</div>`;
+
+  let html = `<div class="tally"><div class="status">${live ? `<span class="live" aria-hidden="true"></span>` : ""}${state}</div>
+    <div class="note">${why}${T.updated ? ` · Last updated ${esc(T.updated)}` : ""}</div><div class="tiles">${tiles}</div><div class="chart">${s}</div>`;
+  if (!full) return { html: html + `</div>` };
+
+  let race = null;
+  if (cast.length > 1) {
+    let a = 0, b = 0;
+    const gs = [], ns = [];
+    cast.forEach(j => { if (j.vote === "guilty") a++; if (j.vote === "not guilty") b++; gs.push(a); ns.push(b); });
+    race = lineChart({ unit: "votes", x: cast.map(j => j.name.split(" ").pop()), rule: { value: need, label: "To convict" },
+      series: [{ name: "Guilty", values: gs }, { name: "Not guilty", values: ns }] }, 220);
+  }
+  const roll = cast.length ? `<ol class="roll">${cast.map(j => `<li><time>${esc(j.time)}</time><span>${esc(j.name)} <small>${esc(j.party)}${j.note ? " · " + esc(j.note) : ""}</small></span>${badge(j.vote)}</li>`).join("")}</ol>` : `<p class="note">No votes cast yet.</p>`;
+  const waiting = J.filter(j => !VOTES[j.vote]);
+  const rest = `${waiting.length ? `<h3>Yet to vote (${waiting.length})</h3><div class="chips">${waiting.map(j => `<span>${esc(j.name)} <small>${esc(j.party)}</small></span>`).join("")}</div>` : ""}
+    <h3>Not counted in the vote (${T.excluded.length})</h3><ul class="roll">${T.excluded.map(j => `<li><span></span><span>${esc(j.name)} <small>${esc(j.party)}</small></span><small>${esc(j.reason)}</small></li>`).join("")}</ul></div>`;
+  const parts = [html + `<h3>Race to ${need}</h3>`];
+  if (race) parts.push(race); else parts.push(`<p class="note">The running count appears once votes are cast.</p>`);
+  parts.push(`<h3>Roll call, in order of voting</h3>${roll}${rest}`);
+  return parts;
+}
+
+const chartFor = (c, h, full) => c.type === "tally" ? tallyChart(full) : c.type === "bar" ? barChart(c) : lineChart(c, h);
 
 // Mount chunks of HTML that carry their own hover wiring.
 function mount(el, parts) {
@@ -255,9 +328,11 @@ function home(app) {
   const cards = rest.map(s => chartFor(s.chart, 180));
   mount(app, [
     `<section class="lead"><div>${kicker(lead)}<a class="title" href="#/story/${lead.id}" style="text-decoration:none"><h2>${esc(lead.title)}</h2></a><p class="dek">${esc(lead.dek)}</p></div><div class="card">`,
-    leadChart, `</div></section><section><div class="section-head"><h2>Latest in charts</h2></div><div class="grid">`,
-    ...rest.flatMap((s, i) => [`<div class="card">${kicker(s)}<a class="title" href="#/story/${s.id}"><h3>${esc(s.title)}</h3></a><p class="dek">${esc(s.dek)}</p>`, cards[i], `</div>`]),
-    `</div></section><section id="tl"></section>`
+    leadChart, `</div></section>`,
+    ...(rest.length ? [`<section><div class="section-head"><h2>Latest in charts</h2></div><div class="grid">`,
+      ...rest.flatMap((s, i) => [`<div class="card">${kicker(s)}<a class="title" href="#/story/${s.id}"><h3>${esc(s.title)}</h3></a><p class="dek">${esc(s.dek)}</p>`, cards[i], `</div>`]),
+      `</div></section>`] : []),
+    `<section id="tl"></section>`
   ]);
   timelineSection($("#tl", app), true);
 }
@@ -268,20 +343,31 @@ function story(app, id) {
   const evs = s.events.map(e => ({ ...e, story: s })).sort((a, b) => a.date.localeCompare(b.date));
   mount(app, [
     `<article><a class="back" href="#/">← Front page</a>${kicker(s)}<h1>${esc(s.title)}</h1><p class="dek" style="font-size:20px">${esc(s.dek)}</p><div class="card">`,
-    chartFor(s.chart, 280),
+    ...[].concat(chartFor(s.chart, 280, true)),
     `</div><div class="body">${s.body.map(p => `<p>${esc(p)}</p>`).join("")}</div>
-     <h2 style="font-size:20px;margin:28px 0 14px">How we got here</h2><div class="card">${timelineList(evs).replace(/<a href[^>]*>.*?<\/a>/g, "")}</div></article>`
+     <h2 style="font-size:20px;margin:28px 0 14px">How we got here</h2><div class="card">${timelineList(evs).replace(/<a href[^>]*>.*?<\/a>/g, "")}</div>
+     ${s.sources ? `<h2 style="font-size:20px;margin:28px 0 10px">Sources</h2><ul class="sources">${s.sources.map(([t, u]) => `<li><a href="${esc(u)}" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>` : ""}</article>`
   ]);
 }
 
-function route() {
+function route(keepScroll) {
   const app = $("#app"), h = location.hash;
-  window.scrollTo(0, 0);
+  if (!keepScroll) window.scrollTo(0, 0);
   if (h.startsWith("#/story/")) story(app, h.slice(8));
   else if (h === "#/timeline") { app.innerHTML = `<section id="tl"></section>`; timelineSection($("#tl"), false); }
   else home(app);
 }
-addEventListener("hashchange", route);
+addEventListener("hashchange", () => route());
+
+// Re-check tally.js every minute; redraw in place if the count changed.
+let lastTally = JSON.stringify(window.TALLY);
+setInterval(() => {
+  const sc = document.createElement("script");
+  sc.src = "tally.js?t=" + Date.now();
+  sc.onload = () => { sc.remove(); const t = JSON.stringify(window.TALLY); if (t !== lastTally) { lastTally = t; if ($(".tally")) route(true); } };
+  sc.onerror = () => sc.remove();
+  document.head.append(sc);
+}, 60000);
 route();
 </script>
 </body>

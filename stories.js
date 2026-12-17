@@ -25,7 +25,7 @@ const STORIES = [
     chart: { type: "tally" },
     body: [
       "The Senate, sitting as an impeachment court, convicted Vice President Sara Duterte on December 17 under Article II of the articles of impeachment, which concerns unexplained wealth and her asset disclosures (SALNs). Presiding Officer Francis Escudero said a guilty verdict means removal from office and disqualification from holding public office.",
-      "The Senate, sitting as an impeachment court, began voting on December 17 on the case against Vice President Sara Duterte. Each senator-judge answers \"guilty\" or \"not guilty\" at roll call and may explain their vote.",
+      "Voting began at roll call on the afternoon of December 17. Each senator-judge answered \"guilty\" or \"not guilty\" and could explain their vote.",
       "Four of the 24 senators are not counted in the voting base: Ronald dela Rosa, Jinggoy Estrada, Loren Legarda and Rodante Marcoleta. With 20 participating senator-judges, conviction needs 14 votes. Presiding Officer Francis Escudero said the constitutional two-thirds requirement itself is unchanged.",
       "The House impeached Duterte on May 11, 2026, with 257 votes. The trial opened in July. On December 9 the Supreme Court voted 9–5 that the number of votes needed to convict is a political question for the Senate to decide.",
     ],

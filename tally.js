@@ -28,7 +28,7 @@ window.TALLY = {
     { name: "Robin Padilla",        party: "PDP",         vote: "not guilty", time: "15:32", video: "https://x.com/inquirerdotnet/status/2133475768663752821" },
     { name: "Kiko Pangilinan",      party: "Liberal",     vote: "guilty", time: "15:45", video: "https://x.com/inquirerdotnet/status/2133480535548993806" },
     { name: "Tito Sotto",           party: "NPC",         vote: "guilty", time: "15:57", video: "https://x.com/inquirerdotnet/status/2133481686788931638" },
-    { name: "Erwin Tulfo",          party: "Lakas",       vote: "guilty", time: "16:05" },
+    { name: "Erwin Tulfo",          party: "Lakas",       vote: "guilty", time: "16:05", video: "https://x.com/inquirerdotnet/status/2133485287884128371" },
     { name: "Raffy Tulfo",          party: "Independent", vote: "guilty", time: "16:10" },
     { name: "Joel Villanueva",      party: "Independent", vote: "guilty", time: "16:34" },
     { name: "Camille Villar",       party: "Nacionalista",vote: "not guilty", time: "16:47" },

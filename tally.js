@@ -32,7 +32,7 @@ window.TALLY = {
     { name: "Raffy Tulfo",          party: "Independent", vote: "guilty", time: "16:10" },
     { name: "Joel Villanueva",      party: "Independent", vote: "guilty", time: "16:34" },
     { name: "Camille Villar",       party: "Nacionalista",vote: "not guilty", time: "16:47" },
-    { name: "Mark Villar",          party: "Nacionalista",vote: "guilty", time: "16:47" },
+    { name: "Mark Villar",          party: "Nacionalista",vote: "guilty", time: "16:47", video: "https://x.com/inquirerdotnet/status/2133486625053364334" },
     { name: "Juan Miguel Zubiri",   party: "Independent", vote: "", time: "" },
   ],
   // Senators not counted in the voting base, and why.

@@ -14,15 +14,13 @@
   --up: #006c10; --down: #dc3c3d;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+[data-theme="dark"] {
     color-scheme: dark;
     --page: #0b0b0b; --surface: #191919;
     --ink: #efefef; --ink-2: #9c9c9c;
     --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,.10);
     --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b;
     --up: #53c556; --down: #eb6263;
-  }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink); line-height: 1.5; }
@@ -34,6 +32,10 @@ header.mast .wrap { display: flex; align-items: baseline; gap: 16px; padding-blo
 .mast nav { display: flex; gap: 16px; margin-left: auto; font-size: 14px; }
 .mast nav a { text-decoration: none; color: var(--ink-2); }
 .mast nav a:hover { color: var(--ink); }
+.mast nav { align-items: center; }
+#theme { font: inherit; font-size: 13px; border: 0; border-radius: 999px; padding: 4px 12px; cursor: pointer; background: var(--page); color: var(--ink); box-shadow: 0 0 0 1px var(--ring); }
+.livelink { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--down) !important; }
+.live { width: 8px; height: 8px; border-radius: 50%; background: var(--down); animation: pulse 1.6s infinite; display: inline-block; }
 .note { font-size: 12px; color: var(--ink-2); }
 h1, h2, h3 { line-height: 1.2; letter-spacing: -.01em; margin: 0; }
 .kicker { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
@@ -90,8 +92,15 @@ article h1 { font-size: 38px; margin: 8px 0; }
 article .body p { font-size: 18px; }
 .back { font-size: 14px; color: var(--ink-2); text-decoration: none; }
 /* live tally */
-.status { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; }
-.status .live { width: 10px; height: 10px; border-radius: 50%; background: var(--down); animation: pulse 1.6s infinite; }
+.status { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 22px; }
+.status .live { width: 10px; height: 10px; }
+.latest { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--page); font-size: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.latest .note { margin-left: auto; }
+.ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); margin-top: 4px; }
+.cta { display: inline-block; margin-top: 14px; font-weight: 600; font-size: 14px; text-decoration: none; padding: 8px 14px; border-radius: 8px; background: var(--ink); color: var(--surface); }
+.cta:hover { opacity: .85; }
+.roll li.new { animation: flash 2.5s ease-out; }
+@keyframes flash { from { background: color-mix(in srgb, var(--s1) 18%, transparent); } }
 @keyframes pulse { 50% { opacity: .3; } }
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0; }
 .tile { font-size: 12px; color: var(--ink-2); }
@@ -99,7 +108,7 @@ article .body p { font-size: 18px; }
 .tile .dot { margin-right: 4px; }
 .seats text { font-size: 11px; }
 .roll { list-style: none; padding: 0; margin: 0; }
-.roll li { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--grid); align-items: baseline; }
+.roll li { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--grid); align-items: baseline; }
 .roll time { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .roll small, .chips small { color: var(--ink-2); }
 .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
@@ -115,7 +124,7 @@ footer { border-top: 1px solid var(--ring); padding: 24px 0 40px; margin-top: 40
 <header class="mast"><div class="wrap">
   <a class="logo" href="#/">Vantage</a>
   <span class="note">See the whole story</span>
-  <nav><a href="#/">Front page</a><a href="#/timeline">Timeline</a></nav>
+  <nav><a class="livelink" href="#/story/duterte-verdict"><span class="live" aria-hidden="true"></span>Live vote</a><a href="#/">Front page</a><a href="#/timeline">Timeline</a><button id="theme" type="button" aria-label="Switch to dark theme">Dark</button></nav>
 </div></header>
 <main class="wrap" id="app"></main>
 <footer><div class="wrap note">Vantage · Live tallies are updated by hand as votes are cast. Sources are listed under each story.</div></footer>
@@ -215,6 +224,7 @@ function barChart(c) {
 
 // Live vote tally (data in tally.js). Compact on the front page, full on the story page.
 const VOTES = { guilty: ["Guilty", "var(--s1)"], "not guilty": ["Not guilty", "var(--s2)"], abstain: ["Abstain", "var(--ink-2)"] };
+const clock = t => { if (!t) return ""; const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
 const badge = v => `<span class="badge"><span class="dot" style="background:${VOTES[v][1]}"></span>${VOTES[v][0]}</span>`;
 
 function tallyChart(full) {
@@ -225,7 +235,8 @@ function tallyChart(full) {
   const [state, why] = g >= need ? ["Convicted", `${g} guilty votes, ${need} were needed.`]
     : g + pend < need ? ["Acquitted", `Guilty votes can no longer reach ${need}.`]
     : !cast.length ? ["Voting has not started", `${need} of ${n} guilty votes needed to convict.`]
-    : [`Voting under way`, `${need - g} more guilty votes needed to convict · ${pend} yet to vote.`];
+    : [`Voting under way`, `${need - g} more guilty votes needed to convict, with ${pend} senators yet to vote.`];
+  const last = cast[cast.length - 1];
   const live = pend && g < need && g + pend >= need;
 
   // One cell per senator-judge: guilty fills from the left, not guilty from the right.
@@ -245,8 +256,10 @@ function tallyChart(full) {
     `<div class="tile"><b>${pend}</b>Yet to vote</div>`;
 
   let html = `<div class="tally"><div class="status">${live ? `<span class="live" aria-hidden="true"></span>` : ""}${state}</div>
-    <div class="note">${why}${T.updated ? ` · Last updated ${esc(T.updated)}` : ""}</div><div class="tiles">${tiles}</div><div class="chart">${s}</div>`;
-  if (!full) return { html: html + `</div>` };
+    <div class="note">${why} ${cast.length} of ${n} votes cast.</div><div class="tiles">${tiles}</div><div class="chart">${s}</div>
+    <div class="ends"><span>← Guilty</span><span>Not guilty →</span></div>
+    ${last ? `<div class="latest"><b>Latest:</b> ${esc(last.name)} ${badge(last.vote)}<span class="note">${clock(last.time)}${T.updated ? ` · Updated ${esc(T.updated)} · refreshes automatically` : ""}</span></div>` : ""}`;
+  if (!full) return { html: html + `<a class="cta" href="#/story/duterte-verdict">See every vote →</a></div>` };
 
   let race = null;
   if (cast.length > 1) {
@@ -256,13 +269,13 @@ function tallyChart(full) {
     race = lineChart({ unit: "votes", x: cast.map(j => j.name.split(" ").pop()), rule: { value: need, label: "To convict" },
       series: [{ name: "Guilty", values: gs }, { name: "Not guilty", values: ns }] }, 220);
   }
-  const roll = cast.length ? `<ol class="roll">${cast.map(j => `<li><time>${esc(j.time)}</time><span>${esc(j.name)} <small>${esc(j.party)}${j.note ? " · " + esc(j.note) : ""}</small></span>${badge(j.vote)}</li>`).join("")}</ol>` : `<p class="note">No votes cast yet.</p>`;
+  const roll = cast.length ? `<ol class="roll">${[...cast].reverse().map(j => `<li data-n="${esc(j.name)}"><time>${clock(j.time)}</time><span>${esc(j.name)} <small>${esc(j.party)}${j.note ? " · " + esc(j.note) : ""}</small></span>${badge(j.vote)}</li>`).join("")}</ol>` : `<p class="note">No votes cast yet.</p>`;
   const waiting = J.filter(j => !VOTES[j.vote]);
   const rest = `${waiting.length ? `<h3>Yet to vote (${waiting.length})</h3><div class="chips">${waiting.map(j => `<span>${esc(j.name)} <small>${esc(j.party)}</small></span>`).join("")}</div>` : ""}
     <h3>Not counted in the vote (${T.excluded.length})</h3><ul class="roll">${T.excluded.map(j => `<li><span></span><span>${esc(j.name)} <small>${esc(j.party)}</small></span><small>${esc(j.reason)}</small></li>`).join("")}</ul></div>`;
   const parts = [html + `<h3>Race to ${need}</h3>`];
   if (race) parts.push(race); else parts.push(`<p class="note">The running count appears once votes are cast.</p>`);
-  parts.push(`<h3>Roll call, in order of voting</h3>${roll}${rest}`);
+  parts.push(`<h3>Roll call, latest first</h3>${roll}${rest}`);
   return parts;
 }
 
@@ -359,12 +372,22 @@ function route(keepScroll) {
 }
 addEventListener("hashchange", () => route());
 
+const themeBtn = $("#theme");
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  themeBtn.textContent = t === "dark" ? "Light" : "Dark";
+  themeBtn.setAttribute("aria-label", `Switch to ${t === "dark" ? "light" : "dark"} theme`);
+  try { localStorage.theme = t; } catch {}
+}
+setTheme((() => { try { return localStorage.theme; } catch {} })() || "light");
+themeBtn.onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
 // Re-check tally.js every minute; redraw in place if the count changed.
 let lastTally = JSON.stringify(window.TALLY);
 setInterval(() => {
   const sc = document.createElement("script");
   sc.src = "tally.js?t=" + Date.now();
-  sc.onload = () => { sc.remove(); const t = JSON.stringify(window.TALLY); if (t !== lastTally) { lastTally = t; if ($(".tally")) route(true); } };
+  sc.onload = () => { sc.remove(); const t = JSON.stringify(window.TALLY); if (t !== lastTally) { lastTally = t; if ($(".tally")) { const seen = new Set([...document.querySelectorAll(".roll li[data-n]")].map(li => li.dataset.n)); route(true); document.querySelectorAll(".roll li[data-n]").forEach(li => seen.has(li.dataset.n) || li.classList.add("new")); } } };
   sc.onerror = () => sc.remove();
   document.head.append(sc);
 }, 60000);

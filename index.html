@@ -258,7 +258,7 @@ function tallyChart(full) {
   let html = `<div class="tally"><div class="status">${live ? `<span class="live" aria-hidden="true"></span>` : ""}${state}</div>
     <div class="note">${why} ${cast.length} of ${n} votes cast.</div><div class="tiles">${tiles}</div><div class="chart">${s}</div>
     <div class="ends"><span>← Guilty</span><span>Not guilty →</span></div>
-    ${last ? `<div class="latest"><b>Latest:</b> ${esc(last.name)} ${badge(last.vote)}<span class="note">${clock(last.time)}${T.updated ? ` · Updated ${esc(T.updated)} · refreshes automatically` : ""}</span></div>` : ""}`;
+    ${last ? `<div class="latest"><b>Latest:</b> ${esc(last.name)} ${badge(last.vote)}<span class="note">${clock(last.time)}${T.updated ? ` · Updated ${esc(T.updated)} · refreshes automatically` : ""} · <span class="checked">${checkedAt ? "Checked " + checkedAt : ""}</span></span></div>` : ""}`;
   if (!full) return { html: html + `<a class="cta" href="#/story/duterte-verdict">See every vote →</a></div>` };
 
   let race = null;
@@ -382,15 +382,19 @@ function setTheme(t) {
 setTheme((() => { try { return localStorage.theme; } catch {} })() || "light");
 themeBtn.onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 
-// Re-check tally.js every minute; redraw in place if the count changed.
-let lastTally = JSON.stringify(window.TALLY);
-setInterval(() => {
+// Re-check tally.js on load and every 30s (cache-busted, so browser caching can't hold it back).
+let lastTally = JSON.stringify(window.TALLY), checkedAt = "";
+function checkTally() {
   const sc = document.createElement("script");
   sc.src = "tally.js?t=" + Date.now();
-  sc.onload = () => { sc.remove(); const t = JSON.stringify(window.TALLY); if (t !== lastTally) { lastTally = t; if ($(".tally")) { const seen = new Set([...document.querySelectorAll(".roll li[data-n]")].map(li => li.dataset.n)); route(true); document.querySelectorAll(".roll li[data-n]").forEach(li => seen.has(li.dataset.n) || li.classList.add("new")); } } };
+  sc.onload = () => { sc.remove(); const t = JSON.stringify(window.TALLY);
+    checkedAt = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" });
+    document.querySelectorAll(".checked").forEach(el => el.textContent = `Checked ${checkedAt}`); if (t !== lastTally) { lastTally = t; if ($(".tally")) { const seen = new Set([...document.querySelectorAll(".roll li[data-n]")].map(li => li.dataset.n)); route(true); document.querySelectorAll(".roll li[data-n]").forEach(li => seen.has(li.dataset.n) || li.classList.add("new")); } } };
   sc.onerror = () => sc.remove();
   document.head.append(sc);
-}, 60000);
+}
+checkTally();
+setInterval(checkTally, 30000);
 route();
 </script>
 </body>

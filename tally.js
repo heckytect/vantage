@@ -11,7 +11,7 @@
 //  Conviction needs `needed` guilty votes out of the judges listed in `judges`.
 // ============================================================
 window.TALLY = {
-  updated: "Dec 17, 4:15 pm",                 // e.g. "2026-12-17 11:05" — shown as "Last updated"
+  updated: "Dec 17, 4:28 pm",                 // e.g. "2026-12-17 11:05" — shown as "Last updated"
   needed: 14,
   judges: [
     { name: "Bam Aquino",           party: "KANP",        vote: "guilty", time: "13:31", video: "https://x.com/inquirerdotnet/status/2133438514788172259" },
@@ -29,7 +29,7 @@ window.TALLY = {
     { name: "Kiko Pangilinan",      party: "Liberal",     vote: "guilty", time: "15:45" },
     { name: "Tito Sotto",           party: "NPC",         vote: "guilty", time: "15:57" },
     { name: "Erwin Tulfo",          party: "Lakas",       vote: "guilty", time: "16:05" },
-    { name: "Raffy Tulfo",          party: "Independent", vote: "", time: "" },
+    { name: "Raffy Tulfo",          party: "Independent", vote: "guilty", time: "16:10" },
     { name: "Joel Villanueva",      party: "Independent", vote: "", time: "" },
     { name: "Camille Villar",       party: "Nacionalista",vote: "", time: "" },
     { name: "Mark Villar",          party: "Nacionalista",vote: "", time: "" },

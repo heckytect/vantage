@@ -20,10 +20,11 @@ const M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","De
 
 const STORIES = [
   { id: "duterte-verdict", topic: "politics", date: "2026-12-17",
-    title: "Live: Senate votes on the impeachment of VP Sara Duterte",
-    dek: "Twenty senator-judges cast their votes. Fourteen guilty votes convict the Vice President.",
+    title: "Senate convicts VP Sara Duterte, 14–4",
+    dek: "Fourteen senator-judges found the Vice President guilty of unexplained wealth, exactly the number needed to convict. Four voted to acquit and one abstained.",
     chart: { type: "tally" },
     body: [
+      "The Senate, sitting as an impeachment court, convicted Vice President Sara Duterte on December 17 under Article II of the articles of impeachment, which concerns unexplained wealth and her asset disclosures (SALNs). Presiding Officer Francis Escudero said a guilty verdict means removal from office and disqualification from holding public office.",
       "The Senate, sitting as an impeachment court, began voting on December 17 on the case against Vice President Sara Duterte. Each senator-judge answers \"guilty\" or \"not guilty\" at roll call and may explain their vote.",
       "Four of the 24 senators are not counted in the voting base: Ronald dela Rosa, Jinggoy Estrada, Loren Legarda and Rodante Marcoleta. With 20 participating senator-judges, conviction needs 14 votes. Presiding Officer Francis Escudero said the constitutional two-thirds requirement itself is unchanged.",
       "The House impeached Duterte on May 11, 2026, with 257 votes. The trial opened in July. On December 9 the Supreme Court voted 9–5 that the number of votes needed to convict is a political question for the Senate to decide.",
@@ -35,8 +36,13 @@ const STORIES = [
       { date: "2026-12-09", text: "Supreme Court, 9–5, calls the threshold a political question" },
       { date: "2026-12-16", text: "Closing arguments" },
       { date: "2026-12-17", text: "Senator-judges vote on the verdict" },
+      { date: "2026-12-17", text: "Senate convicts Duterte with 14 guilty votes" },
     ],
     sources: [
+      ["GMA News: Senate reaches 14 votes to convict Sara Duterte", "https://www.gmanetwork.com/news/topstories/nation/1012946/senate-reaches-14-votes-to-convict-sara-duterte/story/"],
+      ["The Manila Times: Sara Duterte convicted", "https://www.manilatimes.net/2026/12/17/news/sara-duterte-convicted/2493290"],
+      ["Rappler: How senator-judges voted", "https://www.rappler.com/philippines/how-senator-judges-voted-sara-duterte-impeachment-trial/"],
+      ["Inquirer: live updates on the verdict", "https://www.inquirer.net/499206/live-updates-sara-duterte-impeachment-verdict-dec-17-2026/"],
       ["Philippine News Agency: Senate court sets 14-vote threshold", "https://www.pna.gov.ph/article/senate-court-sets-14-vote-threshold-to-convict-vp-sara"],
       ["GMA News: live updates on the verdict", "https://www.gmanetwork.com/news/topstories/nation/1012898/live-updates-sara-duterte-impeachment-trial-the-verdict-dec-17-2026/story/"],
       ["Rappler: impeachment vote set for December 17", "https://www.rappler.com/philippines/sara-duterte-impeachment-vote-tentatively-december-17-2026/"],

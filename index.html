@@ -126,7 +126,7 @@ footer { border-top: 1px solid var(--ring); padding: 24px 0 40px; margin-top: 40
 <header class="mast"><div class="wrap">
   <a class="logo" href="#/">Vantage</a>
   <span class="note">See the whole story</span>
-  <nav><a class="livelink" href="#/story/duterte-verdict"><span class="live" aria-hidden="true"></span>Live vote</a><a href="#/">Front page</a><a href="#/timeline">Timeline</a><button id="theme" type="button" aria-label="Switch to dark theme">Dark</button></nav>
+  <nav><a href="#/story/duterte-verdict">Verdict</a><a href="#/">Front page</a><a href="#/timeline">Timeline</a><button id="theme" type="button" aria-label="Switch to dark theme">Dark</button></nav>
 </div></header>
 <main class="wrap" id="app"></main>
 <footer><div class="wrap note">Vantage · Live tallies are updated by hand as votes are cast. Sources are listed under each story.</div></footer>
@@ -232,7 +232,7 @@ const badge = v => `<span class="badge"><span class="dot" style="background:${VO
 
 function tallyChart(full) {
   const T = window.TALLY, J = T.judges, n = J.length, need = T.needed;
-  const cast = J.filter(j => VOTES[j.vote]).sort((a, b) => a.time.localeCompare(b.time));
+  const cast = J.filter(j => VOTES[j.vote]).sort((a, b) => (a.time || "99").localeCompare(b.time || "99"));
   const count = v => J.filter(j => j.vote === v).length;
   const g = count("guilty"), ng = count("not guilty"), ab = count("abstain"), pend = n - cast.length;
   const [state, why] = g >= need ? ["Convicted", `${g} guilty votes, ${need} were needed.`]
@@ -261,7 +261,7 @@ function tallyChart(full) {
   let html = `<div class="tally"><div class="status">${live ? `<span class="live" aria-hidden="true"></span>` : ""}${state}</div>
     <div class="note">${why} ${cast.length} of ${n} votes cast.</div><div class="tiles">${tiles}</div><div class="chart">${s}</div>
     <div class="ends"><span>← Guilty</span><span>Not guilty →</span></div>
-    ${last ? `<div class="latest"><b>Latest:</b> ${esc(last.name)} ${badge(last.vote)}${watch(last)}<span class="note">${clock(last.time)}${T.updated ? ` · Updated ${esc(T.updated)} · refreshes automatically` : ""} · <span class="checked">${checkedAt ? "Checked " + checkedAt : ""}</span></span></div>` : ""}`;
+    ${last ? `<div class="latest"><b>Latest:</b> ${esc(last.name)} ${badge(last.vote)}${watch(last)}<span class="note">${[clock(last.time), T.updated && `Updated ${esc(T.updated)}`, "refreshes automatically"].filter(Boolean).join(" · ")} · <span class="checked">${checkedAt ? "Checked " + checkedAt : ""}</span></span></div>` : ""}`;
   if (!full) return { html: html + `<a class="cta" href="#/story/duterte-verdict">See every vote →</a></div>` };
 
   let race = null;

@@ -20,8 +20,8 @@ const M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","De
 
 const STORIES = [
   { id: "duterte-verdict", topic: "politics", date: "2026-12-17",
-    title: "Senate convicts VP Sara Duterte, 14–4",
-    dek: "Fourteen senator-judges found the Vice President guilty of unexplained wealth, exactly the number needed to convict. Four voted to acquit and one abstained.",
+    title: "Senate convicts VP Sara Duterte, 15–4",
+    dek: "Fifteen senator-judges found the Vice President guilty of unexplained wealth, one more than the 14 needed to convict. Four voted to acquit and one abstained.",
     chart: { type: "tally" },
     body: [
       "The Senate, sitting as an impeachment court, convicted Vice President Sara Duterte on December 17 under Article II of the articles of impeachment, which concerns unexplained wealth and her asset disclosures (SALNs). Presiding Officer Francis Escudero said a guilty verdict means removal from office and disqualification from holding public office.",
@@ -36,11 +36,12 @@ const STORIES = [
       { date: "2026-12-09", text: "Supreme Court, 9–5, calls the threshold a political question" },
       { date: "2026-12-16", text: "Closing arguments" },
       { date: "2026-12-17", text: "Senator-judges vote on the verdict" },
-      { date: "2026-12-17", text: "Senate convicts Duterte with 14 guilty votes" },
+      { date: "2026-12-17", text: "Senate convicts Duterte, 15–4, with one abstention" },
     ],
     sources: [
       ["GMA News: Senate reaches 14 votes to convict Sara Duterte", "https://www.gmanetwork.com/news/topstories/nation/1012946/senate-reaches-14-votes-to-convict-sara-duterte/story/"],
       ["The Manila Times: Sara Duterte convicted", "https://www.manilatimes.net/2026/12/17/news/sara-duterte-convicted/2493290"],
+      ["Philstar: Sara Duterte convicted, removed from office", "https://www.philstar.com/headlines/2026/12/17/2577479/sara-duterte-convicted-removed-office-historic-impeachment-vote"],
       ["Rappler: How senator-judges voted", "https://www.rappler.com/philippines/how-senator-judges-voted-sara-duterte-impeachment-trial/"],
       ["Inquirer: live updates on the verdict", "https://www.inquirer.net/499206/live-updates-sara-duterte-impeachment-verdict-dec-17-2026/"],
       ["Philippine News Agency: Senate court sets 14-vote threshold", "https://www.pna.gov.ph/article/senate-court-sets-14-vote-threshold-to-convict-vp-sara"],

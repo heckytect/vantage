@@ -11,7 +11,7 @@
 //  Conviction needs `needed` guilty votes out of the judges listed in `judges`.
 // ============================================================
 window.TALLY = {
-  updated: "Dec 17, 5:05 pm",                 // e.g. "2026-12-17 11:05" — shown as "Last updated"
+  updated: "Dec 17, 5:20 pm",                 // e.g. "2026-12-17 11:05" — shown as "Last updated"
   needed: 14,
   judges: [
     { name: "Bam Aquino",           party: "KANP",        vote: "guilty", time: "13:31", video: "https://x.com/inquirerdotnet/status/2133438514788172259" },
@@ -19,7 +19,7 @@ window.TALLY = {
     { name: "Pia Cayetano",         party: "Nacionalista",vote: "guilty", time: "14:03", video: "https://x.com/inquirerdotnet/status/2133467537090457943" },
     { name: "JV Ejercito",          party: "NPC",         vote: "guilty", time: "14:03", video: "https://x.com/inquirerdotnet/status/2133447156166168802" },
     { name: "Francis Escudero",     party: "NPC",         vote: "guilty", time: "14:21", note: "Presiding officer", video: "https://x.com/inquirerdotnet/status/2133454924059136373" },
-    { name: "Sherwin Gatchalian",   party: "NPC",         vote: "", time: "", note: "Senate President" },
+    { name: "Sherwin Gatchalian",   party: "NPC",         vote: "guilty", time: "", note: "Senate President · Voted last; time not reported" },
     { name: "Bong Go",              party: "PDP",         vote: "not guilty", time: "14:32", video: "https://x.com/inquirerdotnet/status/2133458606905557500" },
     { name: "Risa Hontiveros",      party: "Akbayan",     vote: "guilty", time: "14:43", video: "https://x.com/inquirerdotnet/status/2133460050689859699" },
     { name: "Panfilo Lacson",       party: "Independent", vote: "guilty", time: "14:50", video: "https://x.com/inquirerdotnet/status/2133462867550916670" },

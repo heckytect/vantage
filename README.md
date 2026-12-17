@@ -1,4 +1,4 @@
-# The Bulletin
+# Vantage
 
 A news site built around charts and timelines. Plain HTML, no build step.
 
